@@ -1,0 +1,567 @@
+{
+  "spec_version": "1.0.0",
+  "document_type": "ai_coding_agent_build_specification",
+  "project": {
+    "name": "TabVault",
+    "product_type": "Chrome extension",
+    "tagline": "Save your tabs. Restore your focus.",
+    "one_sentence_description": "A privacy-first browser workspace manager that saves, labels, searches, exports and restores groups of browser tabs and work sessions.",
+    "primary_platform": "Google Chrome desktop",
+    "initial_market": "Global",
+    "primary_languages": [
+      "English"
+    ],
+    "owner_mode": "Solo founder",
+    "release_strategy": "Ship a useful local-first free version first; validate demand before building cloud accounts or sync."
+  },
+  "agent_instructions": {
+    "role": "Act as a senior Chrome Extension engineer, product designer, security reviewer and test engineer.",
+    "execution_mode": "Build the complete working application in the repository. Do not stop after generating mockups or a plan.",
+    "must_do": [
+      "Inspect the existing repository before changing files. Preserve useful existing work.",
+      "Create a working Manifest V3 extension using supported Chrome Extension APIs.",
+      "Use real browser data and working save/restore flows; do not use fake dashboard numbers or placeholder buttons.",
+      "Use plain HTML, CSS and modern JavaScript modules unless TypeScript materially improves maintainability. Do not add a framework without a clear reason.",
+      "Keep the first release local-first. Do not require an API server, account, database, analytics SDK or paid service for core features.",
+      "Implement loading, empty, success and error states for all important screens.",
+      "Write setup, loading, testing, privacy and Chrome Web Store release instructions in README.md.",
+      "Run linting or syntax checks and tests where configured. Fix errors before declaring completion.",
+      "Never claim a feature is complete unless it works in Chrome or is clearly marked as a future phase."
+    ],
+    "do_not": [
+      "Do not collect browsing history or send tab URLs to a server.",
+      "Do not inject scripts into webpages.",
+      "Do not add remote executable code, eval, new Function or remotely hosted JavaScript.",
+      "Do not add broad host permissions unless a later feature truly requires them and the user explicitly opts in.",
+      "Do not implement an unverified payment flow or pretend that a local Pro flag is a secure paid entitlement.",
+      "Do not store credentials, cookies, page contents or form data."
+    ],
+    "definition_of_done": "The extension loads unpacked in Chrome, saves and restores workspaces reliably, searches and edits saved workspaces, exports/imports valid backups, handles duplicate and invalid URLs safely, and documents any feature intentionally deferred."
+  },
+  "users_and_jobs_to_be_done": [
+    {
+      "user": "Students",
+      "job": "Save research tabs by subject and reopen them before a study session."
+    },
+    {
+      "user": "Developers",
+      "job": "Keep separate workspaces for projects, documentation, debugging and learning."
+    },
+    {
+      "user": "Researchers and writers",
+      "job": "Collect sources without leaving dozens of tabs open."
+    },
+    {
+      "user": "Remote workers",
+      "job": "Save a work session before switching tasks or restarting the browser."
+    }
+  ],
+  "product_principles": [
+    "Local-first and private by default.",
+    "Fast capture: save the current window in no more than two intentional interactions.",
+    "Restoration must be predictable and must never close existing tabs without explicit user action.",
+    "Simple visual hierarchy, readable typography and responsive extension surfaces.",
+    "No artificial AI features in the MVP."
+  ],
+  "scope": {
+    "mvp_included": [
+      "Save all tabs in the current window as a named workspace.",
+      "Save only selected tabs when the user selects them.",
+      "Save the active tab using the extension action or context menu.",
+      "List, search, rename, delete, duplicate and tag workspaces.",
+      "Edit a workspace by adding, removing and reordering saved tabs.",
+      "Restore a workspace in the current window or a new window.",
+      "Offer a duplicate-tab warning before restoration; allow the user to continue or skip duplicates.",
+      "Search saved tabs by title, URL, tag and workspace name.",
+      "Pin favourite workspaces.",
+      "Create a Quick Recovery snapshot on demand.",
+      "Export all data to a versioned JSON backup and import a validated backup.",
+      "Keyboard-accessible controls, focus states and basic screen-reader labels.",
+      "Settings for default restore behavior, duplicate handling and automatic snapshots."
+    ],
+    "mvp_excluded": [
+      "Cloud sync and user accounts.",
+      "Team collaboration and shared workspaces.",
+      "Cross-browser support beyond Chrome.",
+      "Reading page contents or taking screenshots.",
+      "AI summaries, AI categorization or AI recommendations.",
+      "Remote analytics or behavioral tracking.",
+      "Paid subscription enforcement."
+    ],
+    "future_features": [
+      "Optional encrypted cloud sync after product validation.",
+      "Workspace sharing using an explicit export/share action.",
+      "Optional tab-group preservation using the tabGroups permission.",
+      "Browser session reminders and recovery suggestions.",
+      "Firefox support after the Chrome version is stable."
+    ]
+  },
+  "technology": {
+    "extension_standard": "Chrome Extension Manifest V3",
+    "frontend": [
+      "HTML5",
+      "CSS3",
+      "Vanilla JavaScript ES modules"
+    ],
+    "browser_apis": [
+      "chrome.tabs",
+      "chrome.storage.local",
+      "chrome.runtime",
+      "chrome.contextMenus",
+      "chrome.sidePanel",
+      "chrome.alarms",
+      "chrome.windows"
+    ],
+    "storage": "chrome.storage.local for MVP; use IndexedDB only if measured data volume requires it.",
+    "build_tool": "Vite or another minimal static build tool; if used, output a loadable dist/ extension directory.",
+    "testing": [
+      "Vitest for pure data utilities",
+      "Playwright or manual Chrome smoke tests where extension automation is supported"
+    ],
+    "code_quality": [
+      "ESLint",
+      "Prettier"
+    ],
+    "no_backend_mvp": true
+  },
+  "manifest_requirements": {
+    "manifest_version": 3,
+    "name": "TabVault",
+    "short_name": "TabVault",
+    "version": "1.0.0",
+    "description": "Save, organize, search and restore browser workspaces.",
+    "suggested_permissions": [
+      "tabs",
+      "storage",
+      "sidePanel",
+      "contextMenus",
+      "alarms"
+    ],
+    "optional_permissions": [
+      "tabGroups"
+    ],
+    "host_permissions": [],
+    "required_surfaces": {
+      "action": "popup.html",
+      "side_panel": "sidepanel.html",
+      "options_page": "options.html",
+      "background_service_worker": "service-worker.js"
+    },
+    "permission_justification": {
+      "tabs": "Read the title and URL of tabs only when the user asks to save or restore a workspace.",
+      "storage": "Save workspace data and preferences locally in the browser.",
+      "sidePanel": "Offer a persistent workspace management interface.",
+      "contextMenus": "Allow the user to save a page or selected tabs from the browser context menu.",
+      "alarms": "Run optional local recovery snapshots on a user-configured schedule.",
+      "tabGroups": "Optional future enhancement to preserve Chrome tab group metadata; request only when the feature is enabled."
+    }
+  },
+  "ux_and_visual_design": {
+    "design_direction": "Calm, polished productivity utility. Light and dark themes; compact but not cramped; clear separation between workspace navigation and tab details.",
+    "layout": {
+      "popup": "Compact quick actions: Save current window, Save active tab, Recent workspaces, Open TabVault.",
+      "side_panel": "Primary workspace manager with search, filters, workspace list and selected workspace details.",
+      "options": "Theme, default restore target, duplicate behavior, auto-snapshot settings, export/import and privacy information."
+    },
+    "components": [
+      "Header with TabVault wordmark and theme toggle.",
+      "Primary Save Workspace button.",
+      "Search field with clear action.",
+      "Workspace cards showing name, tab count, tags, modified date and favourite state.",
+      "Tab rows showing favicon, title, hostname and actions.",
+      "Empty state with a clear first action.",
+      "Confirmation dialog for destructive deletion and multi-tab restoration.",
+      "Toast or inline feedback for save, import, export and restore outcomes."
+    ],
+    "accessibility": [
+      "Keyboard navigation",
+      "Visible focus rings",
+      "Semantic buttons and headings",
+      "Accessible dialog focus handling",
+      "Sufficient contrast",
+      "Reduced-motion support"
+    ]
+  },
+  "functional_requirements": {
+    "capture": {
+      "save_current_window": "Query tabs in the current window, exclude chrome:// and other restricted internal pages, validate URLs, then save title, URL, favicon URL when available and capture timestamp.",
+      "save_selected_tabs": "Capture only tabs selected by the user; if none are selected, explain how to select tabs or offer current-window capture.",
+      "save_active_tab": "Capture the active tab only.",
+      "naming": "Suggest a name based on date and active tab title; allow editing before save.",
+      "duplicate_logic": "Within a workspace, identify exact normalized URL duplicates and ask whether to keep one or preserve all. Do not remove duplicates silently."
+    },
+    "workspace_management": [
+      "Create, rename, duplicate and delete a workspace.",
+      "Add and remove tags.",
+      "Mark and unmark favourites.",
+      "Edit tab title only as a user-facing label; preserve original URL.",
+      "Reorder tabs with accessible move-up and move-down controls; drag-and-drop is optional.",
+      "Sort by recently updated, created date, name and tab count."
+    ],
+    "restore": {
+      "targets": [
+        "Current window",
+        "New window"
+      ],
+      "behavior": "Create new tabs for saved URLs. Never close or replace existing tabs automatically.",
+      "duplicate_detection": "Compare normalized saved URLs against open tabs and present a skip/restore-all choice.",
+      "error_handling": "Report URLs Chrome cannot open and continue restoring remaining valid tabs.",
+      "rate_control": "Restore in small batches to avoid freezing the browser."
+    },
+    "search": "Case-insensitive search over workspace name, tab title, hostname, full URL and tags. Search locally only.",
+    "backup": {
+      "format": "Versioned JSON with exportedAt, app, schemaVersion, workspaces and settings.",
+      "import_validation": "Validate schema version, item counts, field types, URL protocol and maximum file size before writing data.",
+      "merge_modes": [
+        "Merge without overwriting existing workspace IDs",
+        "Replace all local TabVault data after explicit confirmation"
+      ],
+      "limits": "Set a documented safe import size and maximum tabs per workspace; show a clear error when limits are exceeded."
+    },
+    "automatic_snapshot": "Optional user-enabled local snapshot of current windows at a configurable interval. Default off. Provide a visible setting and a way to delete all snapshots."
+  },
+  "data_model": {
+    "schema_version": 1,
+    "workspace": {
+      "id": "UUID v4",
+      "name": "string, required, 1-80 characters",
+      "description": "string, optional, max 300 characters",
+      "tags": "array of strings, max 10 tags, each max 24 characters",
+      "isFavorite": "boolean",
+      "createdAt": "ISO 8601 timestamp",
+      "updatedAt": "ISO 8601 timestamp",
+      "tabs": "array<TabRecord>"
+    },
+    "tab_record": {
+      "id": "UUID v4",
+      "title": "string, max 500 characters",
+      "url": "valid http or https URL; reject javascript:, data:, file:, chrome: and extension-internal URLs",
+      "hostname": "derived hostname",
+      "faviconUrl": "optional browser-provided favicon URL; never fetch it from a third-party server",
+      "position": "non-negative integer",
+      "savedAt": "ISO 8601 timestamp"
+    },
+    "settings": {
+      "theme": "system | light | dark",
+      "restoreTarget": "current | new-window",
+      "duplicateBehavior": "ask | skip | restore-all",
+      "autoSnapshotEnabled": "boolean, default false",
+      "autoSnapshotIntervalMinutes": "15 | 30 | 60 | 120",
+      "maxRecoverySnapshots": "integer, default 10"
+    },
+    "storage_keys": [
+      "tabvault.schemaVersion",
+      "tabvault.workspaces",
+      "tabvault.settings",
+      "tabvault.recoverySnapshots"
+    ]
+  },
+  "internal_message_contracts": [
+    {
+      "type": "SAVE_CURRENT_WINDOW",
+      "payload": {
+        "name": "string",
+        "tags": "string[]"
+      }
+    },
+    {
+      "type": "SAVE_ACTIVE_TAB",
+      "payload": {
+        "workspaceId": "optional string"
+      }
+    },
+    {
+      "type": "GET_WORKSPACES",
+      "payload": {}
+    },
+    {
+      "type": "RESTORE_WORKSPACE",
+      "payload": {
+        "workspaceId": "string",
+        "target": "current | new-window",
+        "duplicateMode": "ask | skip | restore-all"
+      }
+    },
+    {
+      "type": "CREATE_RECOVERY_SNAPSHOT",
+      "payload": {}
+    },
+    {
+      "type": "UPDATE_SETTINGS",
+      "payload": {
+        "settings": "partial settings object"
+      }
+    }
+  ],
+  "privacy_and_security": {
+    "default_data_location": "User's browser local storage only.",
+    "network_policy": "No network requests in MVP, apart from normal browser navigation initiated by the user when restoring tabs.",
+    "sensitive_data_policy": "Do not save page content, cookies, credentials, form entries, browsing history or incognito tabs.",
+    "incognito": "Do not access incognito tabs unless the user explicitly enables the extension in Chrome's extension settings; default behavior should exclude them.",
+    "url_validation": "Allow only http and https URL protocols for saved/restored entries.",
+    "data_deletion": "Provide delete workspace, delete all data and clear recovery snapshots actions.",
+    "web_store_policy": "Before submission, re-check current Chrome Web Store policies, permission justifications, privacy disclosures and payment rules."
+  },
+  "monetization": {
+    "launch_model": "Free MVP; do not block core reliability features behind a paywall while validating demand.",
+    "free_tier_ideas": [
+      "Up to 10 saved workspaces",
+      "Manual backup and restore",
+      "Search and tags",
+      "Local-only storage"
+    ],
+    "pro_tier_ideas": [
+      "Unlimited workspaces",
+      "Automatic recovery snapshots",
+      "Advanced filters",
+      "Encrypted optional cloud sync when implemented",
+      "Workspace export presets"
+    ],
+    "illustrative_pricing_inr": {
+      "monthly": 99,
+      "annual": 799,
+      "lifetime_early_access": 499
+    },
+    "pricing_note": "These are test prices, not validated market prices. Validate willingness to pay before implementing billing.",
+    "billing_architecture": "If Pro is launched, build a hosted web account and entitlement service. Verify payment webhooks on the server; never trust a client-side Pro boolean. Check Chrome Web Store payment policies before selecting checkout placement.",
+    "do_not_implement_in_mvp": [
+      "Payment processing",
+      "Subscription API",
+      "Fake premium lock screens"
+    ]
+  },
+  "analytics": {
+    "mvp": "No analytics or telemetry by default.",
+    "future_opt_in": "If analytics are added, make them opt-in, avoid collecting full URLs or titles, document events and provide an opt-out."
+  },
+  "project_structure": {
+    "suggested_tree": [
+      "manifest.json",
+      "popup.html",
+      "popup.js",
+      "sidepanel.html",
+      "sidepanel.js",
+      "options.html",
+      "options.js",
+      "service-worker.js",
+      "src/styles/tokens.css",
+      "src/styles/global.css",
+      "src/styles/components.css",
+      "src/core/storage.js",
+      "src/core/schema.js",
+      "src/core/urls.js",
+      "src/core/workspaces.js",
+      "src/core/restore.js",
+      "src/core/search.js",
+      "src/core/backup.js",
+      "src/core/messages.js",
+      "src/ui/components.js",
+      "src/ui/dialog.js",
+      "src/ui/toast.js",
+      "src/ui/render.js",
+      "assets/icons/",
+      "tests/",
+      "README.md",
+      "PRIVACY.md",
+      "CHANGELOG.md"
+    ],
+    "structure_note": "The agent may adjust filenames if needed, but must keep clear separation between Chrome API adapters, data logic and UI rendering."
+  },
+  "build_phases": [
+    {
+      "phase": 1,
+      "name": "Foundation",
+      "deliverables": [
+        "Manifest V3",
+        "Popup and side panel shell",
+        "Theme tokens",
+        "Service worker message routing",
+        "Storage adapter and schema migration"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Core workspace flows",
+      "deliverables": [
+        "Save current window",
+        "Save active tab",
+        "Workspace list",
+        "Rename/delete/favourite",
+        "Tab list and edit actions"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Restore and search",
+      "deliverables": [
+        "Restore current/new window",
+        "Duplicate handling",
+        "URL validation",
+        "Search and sorting",
+        "Error reporting"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Backup and preferences",
+      "deliverables": [
+        "Export/import",
+        "Settings",
+        "Optional recovery snapshots",
+        "Delete all data"
+      ]
+    },
+    {
+      "phase": 5,
+      "name": "Release readiness",
+      "deliverables": [
+        "Accessibility pass",
+        "Unit tests",
+        "Chrome smoke test",
+        "Privacy documentation",
+        "Store screenshots and listing copy"
+      ]
+    }
+  ],
+  "test_plan": [
+    "Saving a window with zero eligible tabs shows a helpful message.",
+    "Saving a window with mixed normal and restricted URLs excludes restricted URLs and explains why.",
+    "A saved workspace persists after Chrome is restarted.",
+    "Restoring to a new window does not alter the original window.",
+    "Restoring to the current window does not close any existing tabs.",
+    "Duplicate detection works with normalized URLs, including trailing slash differences where appropriate.",
+    "Malformed import JSON is rejected without changing stored data.",
+    "Import with an unsupported schema version is rejected with a useful error.",
+    "Deleting one workspace does not delete others.",
+    "Turning automatic snapshots off stops scheduled snapshots.",
+    "All important flows are usable by keyboard."
+  ],
+  "acceptance_criteria": [
+    "Extension loads without manifest or service worker errors.",
+    "User can save a window and see the saved workspace immediately.",
+    "User can close Chrome, reopen it and still see saved workspaces.",
+    "User can restore a workspace into a new window and the URLs open correctly.",
+    "User can search, tag, favourite, rename, duplicate and delete workspaces.",
+    "User can export then import a backup without data loss.",
+    "Core functionality works without creating an account or connecting to the internet.",
+    "No browsing data is transmitted to a server."
+  ],
+  "deployment_and_release": {
+    "local_install": [
+      "Run the build command if a build tool is used.",
+      "Open chrome://extensions.",
+      "Enable Developer mode.",
+      "Choose Load unpacked and select the generated extension directory.",
+      "Test popup, side panel, save, search, restore, backup and options."
+    ],
+    "store_release": [
+      "Create developer account and pay applicable registration fee.",
+      "Prepare extension icons and screenshots.",
+      "Write a clear single-purpose description.",
+      "Disclose permissions and data handling accurately.",
+      "Publish privacy policy even if the extension stores data locally, if required by current store rules.",
+      "Submit and respond to review feedback."
+    ],
+    "release_artifacts": [
+      "Loadable extension directory",
+      "ZIP package if needed",
+      "README.md",
+      "PRIVACY.md",
+      "Store description",
+      "Screenshots",
+      "Test checklist"
+    ]
+  },
+  "final_agent_response_format": {
+    "must_report": [
+      "What was built",
+      "How to run/load it",
+      "Files created",
+      "Tests executed and their actual results",
+      "Known limitations",
+      "Next recommended development step"
+    ],
+    "honesty_rule": "Do not report tests as passed unless they were actually run. Clearly distinguish implemented, partially implemented and deferred features."
+  },
+  "mandatory_build_guardrails": {
+    "applies_to": "All main-session and subagents working on TabVault. Read ../GLOBAL_BUILD_GUARDRAILS.md and this project CLAUDE.md before coding.",
+    "non_negotiable_rules": [
+      "Local-first MVP: no backend, account, cloud sync, network transmission or telemetry for core functionality.",
+      "Least privilege: do not request history, cookies, webRequest, debugger, scripting, broad host permissions or content scripts for MVP.",
+      "Never read webpage DOM/content or execute code in webpages.",
+      "Do not send tab URLs, titles or workspace data off-device; avoid logging full URLs and query strings.",
+      "Only restore http/https URLs; reject javascript, data, file, chrome, chrome-extension and malformed URLs.",
+      "Validate versioned import schema and impose byte, count and string length limits before mutating stored data.",
+      "Never overwrite current workspace data with an unvalidated import; handle storage quota/write failures without false success.",
+      "No remote executable code, eval, new Function or remotely hosted JavaScript; comply with Manifest V3.",
+      "A local Pro flag is not a secure payment entitlement; do not ship fake billing or claim it is secure.",
+      "Do not publish to Chrome Web Store or deploy without explicit human approval."
+    ],
+    "phase_gates": [
+      "Repository inventory and permission plan reviewed before implementation.",
+      "Core workspace save/edit/delete/search/restore flows pass tests before backup/import work.",
+      "Backup/import, unsafe URL rejection and storage failure tests pass before release review.",
+      "Independent security, UX/accessibility and QA reviews completed; critical/high findings resolved.",
+      "Unpacked Chrome load and documented manual smoke tests completed or explicitly marked unverified."
+    ],
+    "human_approval_required_for": [
+      "Chrome Web Store submission or publication",
+      "Live payment or account setup",
+      "Paid services, purchases or cloud credits",
+      "Production deployment or DNS changes",
+      "Destructive data operations or handling production/user data"
+    ],
+    "agent_assignments": [
+      {
+        "agent": "tabvault-architect",
+        "role": "Read-only architecture and repository audit",
+        "ownership": "No file edits",
+        "when": "Before implementation and when architecture materially changes"
+      },
+      {
+        "agent": "tabvault-extension-engineer",
+        "role": "Sole implementation engineer",
+        "ownership": "Extension source, assets and tests; no unrelated overwrite",
+        "when": "Assigned build phases"
+      },
+      {
+        "agent": "tabvault-ux-reviewer",
+        "role": "Independent usability/accessibility reviewer",
+        "ownership": "Read-only",
+        "when": "After UI phases and before release gate"
+      },
+      {
+        "agent": "tabvault-security-reviewer",
+        "role": "Independent privacy, permissions and extension security reviewer",
+        "ownership": "Read-only",
+        "when": "After security-sensitive changes and before release gate"
+      },
+      {
+        "agent": "tabvault-qa-reviewer",
+        "role": "Independent acceptance and regression tester",
+        "ownership": "Read-only; may run local tests",
+        "when": "At every phase gate"
+      },
+      {
+        "agent": "tabvault-release-reviewer",
+        "role": "Documentation, privacy and store readiness reviewer",
+        "ownership": "Read-only; no publishing",
+        "when": "Before release"
+      }
+    ],
+    "orchestration_rules": [
+      "Main Claude session is Engineering Lead and final integrator.",
+      "Use project subagents in .claude/agents when available; otherwise perform the same review passes sequentially.",
+      "Do not run multiple writer agents against the same files concurrently.",
+      "Reviewers do not approve their own implementation; main agent resolves findings.",
+      "Each agent must report files inspected/changed, commands run, findings, assumptions and unresolved risks."
+    ]
+  },
+  "claude_code_project_files": {
+    "project_instruction_file": "CLAUDE.md",
+    "shared_guardrails_file": "GLOBAL_BUILD_GUARDRAILS.md (copy to repository root)",
+    "subagent_directory": ".claude/agents/",
+    "start_prompt_file": "BUILD_START_PROMPT.md (copy to repository root or paste into Claude)",
+    "note": "Claude Code project subagents are defined as Markdown files with YAML frontmatter. If the current Claude interface does not load these files, provide the project instructions and ask the main agent to perform the same specialist passes sequentially."
+  }
+}
