@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabVault</title>
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/global.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/sidepanel.css">
+</head>
+<body class="panel">
+  <header class="app-header">
+    <h1 class="wordmark">TabVault</h1>
+    <div class="header-actions" id="header-actions"></div>
+  </header>
+  <div class="toolbar">
+    <button type="button" class="btn btn--primary" id="save-btn">Save workspace</button>
+    <div class="search">
+      <label for="search" class="visually-hidden">Search workspaces and saved tabs</label>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.5-4.5"/></svg>
+      <input id="search" type="search" placeholder="Search names, tabs, URLs, tags" autocomplete="off" maxlength="200">
+      <button type="button" class="btn btn--ghost btn--icon search__clear" id="search-clear" aria-label="Clear search" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="toolbar__filters">
+      <label class="visually-hidden" for="sort">Sort workspaces</label>
+      <select id="sort">
+        <option value="updated">Recently updated</option>
+        <option value="created">Date created</option>
+        <option value="name">Name</option>
+        <option value="tabs">Tab count</option>
+      </select>
+      <label class="visually-hidden" for="tag-filter">Filter by tag</label>
+      <select id="tag-filter"><option value="">All tags</option></select>
+      <button type="button" class="btn" id="fav-filter" aria-pressed="false">Favourites</button>
+    </div>
+  </div>
+  <div class="layout" id="layout" data-view="list">
+    <section class="pane list-pane" aria-label="Workspaces">
+      <p class="result-count" id="result-count" role="status"></p>
+      <div id="list"></div>
+      <details class="recovery" id="recovery"></details>
+    </section>
+    <section class="pane detail-pane" aria-label="Workspace details" id="detail"></section>
+  </div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+body.options-page { padding-bottom: var(--space-5); }
+.options-main { max-width: 720px; margin: 0 auto; padding: 0 var(--space-4); display: grid; gap: var(--space-4); }
+.options-main section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); display: grid; gap: var(--space-3); }
+.options-main section.danger { border-color: var(--danger); }
+.options-main h2 { font-size: 16px; }
+.options-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.perm-list { margin: 0; padding-left: 18px; display: grid; gap: var(--space-1); }
+.options-main select { max-width: 280px; }

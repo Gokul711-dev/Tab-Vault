@@ -1,0 +1,11 @@
+body.popup { width: 360px; min-height: 280px; }
+.popup main { padding: 0 var(--space-4) var(--space-4); display: grid; gap: var(--space-4); }
+.popup .row { display: flex; gap: var(--space-2); }
+.popup .row .btn { flex: 1; }
+.popup-recent { display: grid; gap: var(--space-2); }
+.popup-recent h2 { font-size: 14px; }
+.recent-item { display: flex; align-items: center; gap: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 6px 6px var(--space-3); }
+.recent-item__text { flex: 1; min-width: 0; display: grid; }
+.recent-item__name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-item__meta { color: var(--muted); font-size: 12.5px; }
+.popup .toast-region { position: static; margin: 0 var(--space-4) var(--space-4); }

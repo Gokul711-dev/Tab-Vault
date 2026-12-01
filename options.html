@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabVault settings</title>
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/global.css">
+  <link rel="stylesheet" href="src/styles/components.css">
+  <link rel="stylesheet" href="src/styles/options.css">
+</head>
+<body class="options-page">
+  <header class="app-header"><h1 class="wordmark">TabVault <small>Settings</small></h1></header>
+  <main class="options-main" id="main">
+    <div id="status"></div>
+    <section aria-labelledby="h-appearance">
+      <h2 id="h-appearance">Appearance</h2>
+      <div class="field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="system">Match system</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+    </section>
+    <section aria-labelledby="h-restore">
+      <h2 id="h-restore">Restoring workspaces</h2>
+      <div class="field">
+        <label for="restoreTarget">Open restored tabs in</label>
+        <select id="restoreTarget">
+          <option value="current">The current window</option>
+          <option value="new-window">A new window</option>
+        </select>
+        <span class="hint">Restoring never closes or replaces tabs you already have open.</span>
+      </div>
+      <div class="field">
+        <label for="duplicateBehavior">When a saved tab is already open</label>
+        <select id="duplicateBehavior">
+          <option value="ask">Ask me each time</option>
+          <option value="skip">Skip duplicates</option>
+          <option value="restore-all">Restore everything</option>
+        </select>
+      </div>
+    </section>
+    <section aria-labelledby="h-snap">
+      <h2 id="h-snap">Recovery snapshots</h2>
+      <p class="muted">Snapshots store the titles and addresses of all open windows on this device so you can recover after a crash. Automatic snapshots are off by default.</p>
+      <label class="check"><input type="checkbox" id="autoSnapshotEnabled"> Take automatic snapshots</label>
+      <div class="field">
+        <label for="autoSnapshotIntervalMinutes">Snapshot every</label>
+        <select id="autoSnapshotIntervalMinutes">
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="120">2 hours</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="maxRecoverySnapshots">Snapshots to keep</label>
+        <select id="maxRecoverySnapshots">
+          <option value="5">5</option><option value="10">10</option><option value="20">20</option>
+          <option value="30">30</option><option value="50">50</option>
+        </select>
+        <span class="hint">Older snapshots are deleted automatically.</span>
+      </div>
+      <div class="options-row">
+        <button type="button" class="btn btn--danger" id="clear-snapshots">Delete all snapshots</button>
+        <span class="hint" id="snapshot-count"></span>
+      </div>
+    </section>
+    <section aria-labelledby="h-backup">
+      <h2 id="h-backup">Backup</h2>
+      <p class="muted">Export everything to a JSON file you control, or import a TabVault backup. Imports are checked before anything is changed.</p>
+      <div class="options-row">
+        <button type="button" class="btn" id="export">Export backup</button>
+        <button type="button" class="btn" id="import-btn">Import backup…</button>
+        <input type="file" id="import-file" accept="application/json,.json" class="visually-hidden">
+      </div>
+    </section>
+    <section aria-labelledby="h-privacy">
+      <h2 id="h-privacy">Privacy</h2>
+      <p>Your workspaces are stored only in this browser. TabVault has no account, server or analytics, and it never reads page contents or private tabs.</p>
+      <ul class="perm-list">
+        <li><strong>tabs</strong>: read tab titles and addresses only when you save or restore.</li>
+        <li><strong>storage</strong>: keep your workspaces and settings on this device.</li>
+        <li><strong>sidePanel</strong>: show the workspace manager beside your page.</li>
+        <li><strong>contextMenus</strong>: save a page or tabs from the right-click menu.</li>
+        <li><strong>alarms</strong>: run optional snapshots on your schedule.</li>
+      </ul>
+    </section>
+    <section class="danger" aria-labelledby="h-danger">
+      <h2 id="h-danger">Delete all data</h2>
+      <p class="muted">Permanently removes every workspace, snapshot and setting from this browser. Export a backup first if you might need your data.</p>
+      <div class="options-row"><button type="button" class="btn btn--danger" id="delete-all">Delete all TabVault data</button></div>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
